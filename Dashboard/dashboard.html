@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Home</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle" class="page-title">Clinic Overview</h1>
+          <p id="pageSubtitle" class="page-subtitle">Summary of daily clinic operations</p>
+        </div>
+        <div id="headerActions" class="header-actions"></div>
+      </div>
+
+      <!-- Summary KPI Cards -->
+      <section id="kpiGrid" class="kpi-grid"></section>
+
+      <!-- Clinic Insights (Staff) or Booking Banner (Patient) -->
+      <section id="insightsSection" class="insights-section"></section>
+
+      <!-- Recent Appointments Table -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 id="tableHeading" class="panel-title">Recent Appointments</h2>
+          <a href="../Appointments/appointments.html" class="btn-secondary btn-link">View All</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="tableHeaderRow">
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Status</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

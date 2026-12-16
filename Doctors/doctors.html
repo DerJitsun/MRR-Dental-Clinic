@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Dentists</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle" class="page-title">Dentists</h1>
+          <p id="pageSubtitle" class="page-subtitle">Search any of our 25 dental services or browse our specialist doctors</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <input type="text" id="doctorSearch" placeholder="Search a dental service or doctor...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <div id="adminControls"></div>
+        </div>
+      </div>
+
+      <div id="searchSummary" class="search-summary"></div>
+
+      <!-- 4-Column Responsive Doctor Card Grid -->
+      <section id="doctorGrid" class="doctor-grid"></section>
+    </div>
+  </div>
+
+  <!-- Book Appointment Modal -->
+  <div id="bookModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Book Appointment</h3>
+        <button type="button" class="modal-close" id="closeBookModal">&times;</button>
+      </div>
+
+      <form id="bookForm">
+        <input type="hidden" id="bookDoctorId">
+
+        <div class="info-banner selected-doctor-banner">
+          <div id="modalDoctorAvatar" class="mini-avatar">JV</div>
+          <div>
+            <strong id="modalDoctorName">Dr. Justin Vergara</strong>
+            <div id="modalDoctorSpecialty" class="modal-doc-spec">General and Preventive Dentist</div>
+          </div>
+        </div>
+
+        <div id="patientSelectGroup" class="form-group">
+          <label for="bookPatientId">Patient</label>
+          <select id="bookPatientId" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="bookServiceId">Select Dental Service</label>
+          <select id="bookServiceId" required></select>
+          <div id="serviceFeePreview" class="fee-preview"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="bookDate">Preferred Date</label>
+            <input type="date" id="bookDate" required>
+          </div>
+          <div class="form-group">
+            <label for="bookTime">Preferred Time</label>
+            <select id="bookTime" required>
+              <option value="09:00">9:00 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="13:00">1:00 PM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="16:00">4:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bookNotes">Notes (Optional)</label>
+          <input type="text" id="bookNotes" placeholder="e.g., First checkup, mild tooth sensitivity">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelBookBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Add / Edit Doctor Modal -->
+  <div id="doctorModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="doctorModalTitle">Add Doctor</h3>
+        <button type="button" class="modal-close" id="closeDoctorModal">&times;</button>
+      </div>
+
+      <form id="doctorForm">
+        <input type="hidden" id="editDoctorId">
+
+        <div class="form-group">
+          <label for="docFullName">Doctor Full Name</label>
+          <input type="text" id="docFullName" placeholder="e.g., Dr. Elena Cruz" required>
+        </div>
+
+        <div class="form-group">
+          <label for="docSpecialty">Specialty</label>
+          <input type="text" id="docSpecialty" placeholder="e.g., Pediatric Dentist" required>
+        </div>
+
+        <div class="form-group">
+          <label for="docSchedule">Clinic Schedule</label>
+          <input type="text" id="docSchedule" placeholder="e.g., Mon - Sat, 9:00 AM - 5:00 PM" required>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelDoctorBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="doctors.js"></script>
+</body>
+</html>

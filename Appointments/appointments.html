@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Appointments</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="appointments.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle" class="page-title">Appointments</h1>
+          <p id="pageSubtitle" class="page-subtitle">Schedule visits and track appointment statuses</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <input type="text" id="apptSearch" placeholder="Search patient, doctor, or service...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <select id="statusFilter" class="filter-select">
+            <option value="All">All Statuses</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <div id="roleActionSlot"></div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="apptTableHead">
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="apptTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add / Edit Appointment Modal (Admin & Cashier) -->
+  <div id="apptModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="apptModalTitle">Schedule Appointment</h3>
+        <button type="button" class="modal-close" id="closeApptModal">&times;</button>
+      </div>
+
+      <form id="apptForm">
+        <input type="hidden" id="editApptId">
+
+        <div class="form-group">
+          <label for="apptPatientId">Patient</label>
+          <select id="apptPatientId" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="apptDoctorId">Specialist Doctor</label>
+          <select id="apptDoctorId" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="apptServiceId">Assigned Service</label>
+          <select id="apptServiceId" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="apptDate">Date</label>
+            <input type="date" id="apptDate" required>
+          </div>
+          <div class="form-group">
+            <label for="apptTime">Time</label>
+            <select id="apptTime" required>
+              <option value="09:00">9:00 AM</option>
+              <option value="09:30">9:30 AM</option>
+              <option value="10:00">10:00 AM</option>
+              <option value="10:30">10:30 AM</option>
+              <option value="11:00">11:00 AM</option>
+              <option value="13:00">1:00 PM</option>
+              <option value="14:00">2:00 PM</option>
+              <option value="15:00">3:00 PM</option>
+              <option value="16:00">4:00 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="apptStatus">Status</label>
+          <select id="apptStatus" required>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="apptNotes">Notes</label>
+          <input type="text" id="apptNotes" placeholder="Optional visit notes">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelApptBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="appointments.js"></script>
+</body>
+</html>

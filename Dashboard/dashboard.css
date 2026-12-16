@@ -1,0 +1,178 @@
+/* ---------- Home Page KPI Cards ---------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 20px 22px;
+  border: 1px solid #eef2f6;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  animation: fadeSlideUp 0.5s ease-out backwards;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:nth-child(1) { animation-delay: 0.08s; }
+.kpi-card:nth-child(2) { animation-delay: 0.16s; }
+.kpi-card:nth-child(3) { animation-delay: 0.24s; }
+.kpi-card:nth-child(4) { animation-delay: 0.32s; }
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.09);
+}
+
+.kpi-label {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.kpi-value {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.kpi-note {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* ---------- Clinic Insights & Patient Banner ---------- */
+.insights-section {
+  margin-bottom: 24px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+}
+
+.insight-card {
+  animation-delay: 0.35s;
+}
+
+.insight-card h3 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  color: #1e3a8a;
+}
+
+.insight-subtitle {
+  margin: 0 0 14px 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.peak-highlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.peak-day {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.peak-desc {
+  font-size: 13px;
+  color: #475569;
+  margin-top: 3px;
+}
+
+.peak-pill {
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.top-services-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.top-service-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  font-size: 13.5px;
+}
+
+.top-service-name {
+  font-weight: 600;
+  color: #1e3a8a;
+}
+
+.top-service-count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  background-color: #eff6ff;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.portal-banner {
+  border-color: #dbeafe;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  animation-delay: 0.35s;
+}
+
+.portal-banner h3 {
+  margin: 0 0 4px 0;
+  font-size: 17px;
+  color: #1e3a8a;
+}
+
+.portal-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+}
+
+@media (max-width: 1050px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

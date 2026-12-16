@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Sign In</title>
+  <link rel="stylesheet" href="Login.css">
+</head>
+<body>
+
+  <div class="card">
+    <div class="login-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="44" height="44">
+        <defs>
+          <linearGradient id="loginToothGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3b9be8"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z" fill="url(#loginToothGrad)"/>
+      </svg>
+    </div>
+
+    <h2>MRR CLINIC</h2>
+    <p class="subtitle">Patient &amp; Appointment Management System</p>
+
+    <form id="loginForm">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Enter username" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" required>
+
+      <p id="message"></p>
+
+      <button type="submit">Sign In</button>
+    </form>
+
+    <div class="demo">
+      <strong>Demo Accounts:</strong><br>
+      Admin: <code>admin</code> / <code>admin123</code><br>
+      Cashier: <code>cashier</code> / <code>cashier123</code><br>
+      User (Patient): <code>user</code> / <code>user123</code>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="Login.js"></script>
+</body>
+</html>

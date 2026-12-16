@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - User Accounts</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="users.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">User Accounts</h1>
+          <p class="page-subtitle">Admin-only access management for Admin, Cashier, and Patient Portal logins</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <input type="text" id="userSearch" placeholder="Search username, name, or role...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <button type="button" id="addUserBtn" class="btn-primary">+ Add User Account</button>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Linked Patient</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Add / Edit User Modal -->
+  <div id="userModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="userModalTitle">Add User Account</h3>
+        <button type="button" class="modal-close" id="closeUserModal">&times;</button>
+      </div>
+
+      <form id="userForm">
+        <input type="hidden" id="editUserId">
+
+        <div class="form-group">
+          <label for="usrFullName">Full Name</label>
+          <input type="text" id="usrFullName" placeholder="e.g., Juan Dela Cruz" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="usrUsername">Username</label>
+            <input type="text" id="usrUsername" placeholder="e.g., juan" required>
+          </div>
+          <div class="form-group">
+            <label for="usrPassword">Password</label>
+            <input type="text" id="usrPassword" placeholder="Enter password" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="usrRole">Role</label>
+            <select id="usrRole" required>
+              <option value="Admin">Admin</option>
+              <option value="Cashier">Cashier</option>
+              <option value="User">User (Patient Portal)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="usrStatus">Status</label>
+            <select id="usrStatus" required>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="linkedPatientGroup" class="form-group hidden">
+          <label for="usrPatientId">Linked Patient Record</label>
+          <select id="usrPatientId"></select>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelUserBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="users.js"></script>
+</body>
+</html>

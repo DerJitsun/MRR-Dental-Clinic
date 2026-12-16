@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Services</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="services.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Clinic Services</h1>
+          <p class="page-subtitle">Official catalog of all 25 dental procedures, standard fees, and assigned specialists</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <input type="text" id="serviceSearch" placeholder="Search a service or description...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <select id="doctorFilter" class="filter-select">
+            <option value="All">All Specialists</option>
+          </select>
+          <div id="serviceActions"></div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Service Name</th>
+                <th>Description</th>
+                <th>Assigned Specialist</th>
+                <th>Standard Fee</th>
+                <th id="actionsColHead">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="serviceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Admin Add / Edit Service Modal -->
+  <div id="serviceModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="serviceModalTitle">Add Dental Service</h3>
+        <button type="button" class="modal-close" id="closeServiceModal">&times;</button>
+      </div>
+
+      <form id="serviceForm">
+        <input type="hidden" id="editServiceId">
+
+        <div class="form-group">
+          <label for="svcName">Service Name</label>
+          <input type="text" id="svcName" placeholder="e.g., Oral Prophylaxis" required>
+        </div>
+
+        <div class="form-group">
+          <label for="svcDesc">Description</label>
+          <input type="text" id="svcDesc" placeholder="Short description of the procedure" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="svcDoctorId">Assigned Doctor</label>
+            <select id="svcDoctorId" required></select>
+          </div>
+          <div class="form-group">
+            <label for="svcFee">Standard Fee (PHP)</label>
+            <input type="number" id="svcFee" min="0" step="50" required>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelServiceBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="services.js"></script>
+</body>
+</html>

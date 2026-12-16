@@ -1,0 +1,28 @@
+/* ---------- User Accounts Specific Styles ---------- */
+.role-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: #eff6ff;
+  color: #1e3a8a;
+}
+
+.role-tag.admin {
+  background-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.role-tag.cashier {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.username-code {
+  background-color: #f1f5f9;
+  color: #1e3a8a;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}

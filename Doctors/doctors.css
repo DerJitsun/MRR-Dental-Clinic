@@ -1,0 +1,211 @@
+/* ---------- Doctors & Find a Dentist Grid ---------- */
+.search-summary {
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: #475569;
+  min-height: 20px;
+}
+
+.search-summary strong {
+  color: #1e3a8a;
+}
+
+.doctor-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.doctor-card {
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 28px 20px 24px 20px;
+  border: 1px solid #eef2f6;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: fadeSlideUp 0.45s ease-out backwards;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.doctor-card:nth-child(1) { animation-delay: 0.06s; }
+.doctor-card:nth-child(2) { animation-delay: 0.14s; }
+.doctor-card:nth-child(3) { animation-delay: 0.22s; }
+.doctor-card:nth-child(4) { animation-delay: 0.30s; }
+
+.doctor-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(30, 58, 138, 0.1);
+  border-color: #dbeafe;
+}
+
+.card-menu-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card-menu-btn:hover {
+  background-color: #eff6ff;
+  color: #2563eb;
+}
+
+/* Circular SVG Placeholder Portrait */
+.doctor-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.doctor-name {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.doctor-specialty {
+  margin: 0 0 14px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #64748b;
+  min-height: 36px;
+}
+
+/* Services Preview & Highlighted Search Matches */
+.services-preview {
+  width: 100%;
+  margin-bottom: 18px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.service-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.service-chip {
+  font-size: 11.5px;
+  color: #1e3a8a;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.service-chip.more-chip {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.matched-service-box {
+  text-align: left;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 10px;
+  animation: fadeIn 0.25s ease;
+}
+
+.matched-service-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.matched-fee {
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.matched-desc {
+  font-size: 11.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.book-btn {
+  width: 100%;
+  max-width: 190px;
+}
+
+/* Booking Modal Banner */
+.selected-doctor-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mini-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.modal-doc-spec {
+  font-size: 12.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.fee-preview {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.full-width-empty {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1200px) {
+  .doctor-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .doctor-grid {
+    grid-template-columns: 1fr;
+  }
+}

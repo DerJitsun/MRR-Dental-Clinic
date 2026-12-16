@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Billing</title>
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="billing.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 id="pageTitle" class="page-title">Billing &amp; Payments</h1>
+          <p id="pageSubtitle" class="page-subtitle">Track service charges, partial payments, and settled invoices</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="search-pill">
+            <input type="text" id="billingSearch" placeholder="Search patient or service...">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <select id="paymentFilter" class="filter-select">
+            <option value="All">All Payments</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+          <div id="billingBadgeSlot"></div>
+        </div>
+      </div>
+
+      <!-- Billing Totals Strip -->
+      <section id="billingSummary" class="billing-summary"></section>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="billingTableHead">
+                <th>Bill ID</th>
+                <th>Patient</th>
+                <th>Service</th>
+                <th>Total Fee</th>
+                <th>Amount Paid</th>
+                <th>Balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="billingTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Process / Update Payment Modal (Admin & Cashier) -->
+  <div id="paymentModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="paymentModalTitle">Update Payment</h3>
+        <button type="button" class="modal-close" id="closePaymentModal">&times;</button>
+      </div>
+
+      <form id="paymentForm">
+        <input type="hidden" id="editBillingId">
+
+        <div id="billInfoBanner" class="info-banner"></div>
+
+        <div class="form-group">
+          <label for="payStatus">Payment Status</label>
+          <select id="payStatus" required>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Unpaid">Unpaid</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="payAmount">Amount Paid (PHP)</label>
+            <input type="number" id="payAmount" min="0" step="50" required>
+          </div>
+          <div class="form-group">
+            <label for="payDate">Payment Date</label>
+            <input type="date" id="payDate">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelPaymentBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="billing.js"></script>
+</body>
+</html>

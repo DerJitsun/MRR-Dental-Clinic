@@ -1,0 +1,162 @@
+/* ---------- Login Page Layout & Card ---------- */
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f8fafc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 28px rgba(30, 58, 138, 0.08);
+  animation: fadeSlideUp 0.6s ease-out;
+}
+
+.login-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+h2 {
+  margin: 0 0 6px 0;
+  font-size: 21px;
+  color: #1e3a8a;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 0 0 22px 0;
+  font-size: 13.5px;
+  color: #64748b;
+  text-align: center;
+}
+
+/* ---------- Form Inputs & Sign In Button ---------- */
+label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e3a8a;
+  margin-bottom: 5px;
+}
+
+input {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 14px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background-color: #3b9be8;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  background-color: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+}
+
+/* ---------- Feedback Messages & Demo Box ---------- */
+#message {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  min-height: 18px;
+}
+
+.message-error {
+  color: #dc2626;
+  animation: shake 0.35s ease;
+}
+
+.message-welcome {
+  color: #2563eb;
+  animation: fadeIn 0.35s ease;
+}
+
+.demo {
+  margin-top: 20px;
+  padding: 13px 14px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #1e293b;
+  line-height: 1.7;
+}
+
+.demo code {
+  background-color: #ffffff;
+  color: #1e3a8a;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
