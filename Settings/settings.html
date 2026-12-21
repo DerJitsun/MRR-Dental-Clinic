@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Settings</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../Shared/shared.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Clinic Settings</h1>
+          <p class="page-subtitle">Admin-only controls for clinic hours, holidays, promos, discounts, HMOs, maintenance, and backups</p>
+        </div>
+      </div>
+
+      <!-- Accessible Tabs -->
+      <div class="settings-tablist" role="tablist" aria-label="Clinic settings sections">
+        <button type="button" role="tab" id="tab-hours" class="settings-tab" aria-selected="true" data-tab-target="panel-hours">Clinic Hours &amp; Rules</button>
+        <button type="button" role="tab" id="tab-holidays" class="settings-tab" aria-selected="false" data-tab-target="panel-holidays">Holidays</button>
+        <button type="button" role="tab" id="tab-promos" class="settings-tab" aria-selected="false" data-tab-target="panel-promos">Promos &amp; Discounts</button>
+        <button type="button" role="tab" id="tab-insurance" class="settings-tab" aria-selected="false" data-tab-target="panel-insurance">Insurance / HMO</button>
+        <button type="button" role="tab" id="tab-maintenance" class="settings-tab" aria-selected="false" data-tab-target="panel-maintenance">Maintenance &amp; Backup</button>
+      </div>
+
+      <!-- TAB 1: Clinic Hours & Booking Rules -->
+      <div id="panel-hours" role="tabpanel" aria-labelledby="tab-hours" tabindex="0">
+        <section class="panel settings-card">
+          <h2 class="panel-title" style="margin-bottom: 14px;">Operating Schedule &amp; Conflict Rule</h2>
+          <div id="hoursError" class="form-error-box hidden" role="alert"></div>
+
+          <form id="hoursForm">
+            <fieldset class="days-fieldset">
+              <legend>Open Days of the Week</legend>
+              <div id="openDaysGrid" class="days-grid"></div>
+            </fieldset>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setOpenTime">Opening Time</label>
+                <input type="time" id="setOpenTime" required>
+              </div>
+              <div class="form-group">
+                <label for="setCloseTime">Closing Time</label>
+                <input type="time" id="setCloseTime" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setLunchStart">Lunch Break Start (Optional)</label>
+                <input type="time" id="setLunchStart">
+              </div>
+              <div class="form-group">
+                <label for="setLunchEnd">Lunch Break End (Optional)</label>
+                <div class="inline-field-btn">
+                  <input type="time" id="setLunchEnd">
+                  <button type="button" id="clearLunchBtn" class="btn-sm">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="setSlotMinutes">Appointment Slot Interval</label>
+                <select id="setSlotMinutes">
+                  <option value="60">60 minutes (1 hour)</option>
+                  <option value="30">30 minutes</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="setConflictMode">Double-Booking Prevention Mode</label>
+                <select id="setConflictMode">
+                  <option value="per_doctor">Per Doctor (different doctors can share a slot)</option>
+                  <option value="clinic_wide">Clinic-Wide (strictly 1 booking per time slot)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slot-preview-box">
+              <div class="slot-preview-title">Generated Booking Time Slots Preview:</div>
+              <div id="slotPreviewChips" class="slot-preview-chips"></div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="submit" class="btn-primary">Save Clinic Hours &amp; Rules</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- TAB 2: Holidays Manager -->
+      <div id="panel-holidays" role="tabpanel" aria-labelledby="tab-holidays" hidden>
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Closed Dates &amp; Holidays</h2>
+              <p class="sub-note">Booking and rescheduling are blocked on every date listed below.</p>
+            </div>
+            <button type="button" id="addHolidayBtn" class="btn-primary">+ Add Holiday</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th>Holiday Name</th>
+                  <th>Type</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="holidayTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 3: Promos & Discounts Manager -->
+      <div id="panel-promos" role="tabpanel" aria-labelledby="tab-promos" hidden>
+        <section class="panel" style="margin-bottom: 22px;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Discounts</h2>
+              <p class="sub-note">Available discount options inside Billing (e.g., Senior Citizen, PWD, Student).</p>
+            </div>
+            <button type="button" id="addDiscountBtn" class="btn-primary">+ Add Discount</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Discount Name</th>
+                  <th>Percent</th>
+                  <th>Requires ID</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="discountTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Promo Codes</h2>
+              <p class="sub-note">Displayed on Home and Services for patients to copy and apply during booking or billing.</p>
+            </div>
+            <button type="button" id="addPromoBtn" class="btn-primary">+ Add Promo Code</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Title</th>
+                  <th>Value</th>
+                  <th>Service Scope</th>
+                  <th>Valid Dates</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="promoTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: Insurance / HMO Manager -->
+      <div id="panel-insurance" role="tabpanel" aria-labelledby="tab-insurance" hidden>
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Insurance / HMO Providers (Demo Records)</h2>
+              <p class="sub-note">Selectable in Patient Profiles and Billing coverage deductions.</p>
+            </div>
+            <button type="button" id="addInsuranceBtn" class="btn-primary">+ Add HMO Provider</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Provider Name</th>
+                  <th>Coverage Note</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="insuranceTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 5: Maintenance & Backup -->
+      <div id="panel-maintenance" role="tabpanel" aria-labelledby="tab-maintenance" hidden>
+        <section class="panel settings-card" style="margin-bottom: 22px;">
+          <h2 class="panel-title" style="margin-bottom: 8px;">Maintenance Mode</h2>
+          <p class="sub-note" style="margin-bottom: 16px;">When turned ON, User accounts (and Cashier if checked) see the Under Maintenance screen and new Sign Ups are blocked. Admin remains logged in with an amber notice bar.</p>
+
+          <form id="maintenanceForm">
+            <div class="form-group">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="maintModeCheck">
+                <span>Enable Maintenance Mode</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="maintBlockCashierCheck">
+                <span>Also block Cashier accounts while Maintenance Mode is active</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="maintMessage">Maintenance Message</label>
+              <textarea id="maintMessage" rows="3" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="maintUntil">Estimated Return (Optional)</label>
+              <input type="text" id="maintUntil" placeholder="e.g., December 22, 2026 at 8:00 AM">
+            </div>
+
+            <div class="modal-footer">
+              <button type="submit" class="btn-primary">Save Maintenance Settings</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel settings-card">
+          <h2 class="panel-title" style="margin-bottom: 8px;">Data Backup &amp; Restore Tools</h2>
+          <p class="sub-note" style="margin-bottom: 16px;">Download a full JSON backup of all clinic tables and settings, restore a saved backup, or reset back to the default laboratory demo data.</p>
+
+          <div id="backupStatus" class="form-error-box hidden" role="alert"></div>
+
+          <div class="backup-actions-grid">
+            <div class="backup-item">
+              <h3>Export All Data</h3>
+              <p>Downloads one <code>cpams_backup.json</code> file containing all tables and settings.</p>
+              <button type="button" id="exportBackupBtn" class="btn-primary">Export All Data (JSON)</button>
+            </div>
+
+            <div class="backup-item">
+              <h3>Import Backup JSON</h3>
+              <p>Validates the JSON structure first before safely restoring clinic data.</p>
+              <div class="import-row">
+                <input type="file" id="importBackupInput" aria-label="Choose backup JSON file" accept=".json,application/json">
+                <button type="button" id="importBackupBtn" class="btn-secondary">Import Backup</button>
+              </div>
+            </div>
+
+            <div class="backup-item danger-zone">
+              <h3>Reset Demo Data</h3>
+              <p>Clears all saved clinic data (including legacy keys) and restores default demo records.</p>
+              <button type="button" id="resetDemoBtn" class="btn-danger-solid">Reset Demo Data</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Holiday Modal -->
+  <div id="holidayModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="holidayModalTitle">Add Holiday</h3>
+        <button type="button" class="modal-close" id="closeHolidayModal">&times;</button>
+      </div>
+      <form id="holidayForm">
+        <input type="hidden" id="editHolidayId">
+        <div class="form-group">
+          <label for="holName">Holiday Name</label>
+          <input type="text" id="holName" placeholder="e.g., Clinic Foundation Day" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="holDate">Date</label>
+            <input type="date" id="holDate" required>
+          </div>
+          <div class="form-group">
+            <label for="holType">Type</label>
+            <select id="holType" required>
+              <option value="Regular Holiday">Regular Holiday</option>
+              <option value="Special Non-Working Day">Special Non-Working Day</option>
+              <option value="Clinic Closed">Clinic Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelHolidayBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Holiday</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Discount Modal -->
+  <div id="discountModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="discountModalTitle">Add Discount</h3>
+        <button type="button" class="modal-close" id="closeDiscountModal">&times;</button>
+      </div>
+      <form id="discountForm">
+        <input type="hidden" id="editDiscountId">
+        <div class="form-group">
+          <label for="discName">Discount Name</label>
+          <input type="text" id="discName" placeholder="e.g., Senior Citizen" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="discPercent">Discount Percent (%)</label>
+            <input type="number" id="discPercent" min="0" max="100" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="discActive">Status</label>
+            <select id="discActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="discRequiresId">
+            <span>Requires ID / Reference Number in Billing</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelDiscountBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Discount</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Promo Modal -->
+  <div id="promoModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="promoModalTitle">Add Promo Code</h3>
+        <button type="button" class="modal-close" id="closePromoModal">&times;</button>
+      </div>
+      <form id="promoForm">
+        <input type="hidden" id="editPromoId">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prmCode">Promo Code</label>
+            <input type="text" id="prmCode" placeholder="e.g., SUMMER15" autocapitalize="characters" required>
+          </div>
+          <div class="form-group">
+            <label for="prmActive">Status</label>
+            <select id="prmActive">
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prmTitle">Promo Title</label>
+          <input type="text" id="prmTitle" placeholder="e.g., 15% Off Teeth Whitening" required>
+        </div>
+        <div class="form-group">
+          <label for="prmDesc">Description</label>
+          <input type="text" id="prmDesc" placeholder="Short promo details" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prmType">Discount Type</label>
+            <select id="prmType" required>
+              <option value="Percent">Percent (%)</option>
+              <option value="Fixed">Fixed (PHP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prmValue">Discount Value</label>
+            <input type="number" id="prmValue" min="1" step="any" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prmServiceId">Applicable Service</label>
+          <select id="prmServiceId"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prmStart">Start Date</label>
+            <input type="date" id="prmStart" required>
+          </div>
+          <div class="form-group">
+            <label for="prmEnd">End Date</label>
+            <input type="date" id="prmEnd" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelPromoBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Promo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Insurance Modal -->
+  <div id="insuranceModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="insuranceModalTitle">Add HMO Provider</h3>
+        <button type="button" class="modal-close" id="closeInsuranceModal">&times;</button>
+      </div>
+      <form id="insuranceForm">
+        <input type="hidden" id="editInsuranceId">
+        <div class="form-group">
+          <label for="insName">Provider Name</label>
+          <input type="text" id="insName" placeholder="e.g., Avega (Demo)" required>
+        </div>
+        <div class="form-group">
+          <label for="insNote">Coverage Note</label>
+          <input type="text" id="insNote" placeholder="e.g., Preventive dental benefit" required>
+        </div>
+        <div class="form-group">
+          <label for="insActive">Status</label>
+          <select id="insActive">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="cancelInsuranceBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Provider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

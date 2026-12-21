@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRR Clinic - Patient Sign Up</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="Login.css">
+</head>
+<body>
+
+  <div class="card card-signup">
+    <div class="login-logo" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="44" height="44">
+        <defs>
+          <linearGradient id="signupToothGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3b9be8"/>
+            <stop offset="100%" stop-color="#2563eb"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z" fill="url(#signupToothGrad)"/>
+      </svg>
+    </div>
+
+    <!-- Shown when Maintenance Mode is active -->
+    <div id="signupMaintenanceView" class="signup-maint-view hidden">
+      <h2>Registration Paused</h2>
+      <p id="signupMaintMessage" class="signup-maint-text"></p>
+      <div id="signupMaintUntil" class="maint-until-box hidden"></div>
+      <a href="Login.html" class="btn-link-full">Back to Login</a>
+    </div>
+
+    <!-- Patient Self-Registration Form -->
+    <div id="signupFormView">
+      <h2>CREATE PATIENT ACCOUNT</h2>
+      <p class="subtitle">Register to book dental appointments and view your billing records</p>
+
+      <form id="signupForm">
+        <div class="signup-grid">
+          <div>
+            <label for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" name="full_name" placeholder="e.g., Ana Marie Cruz" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="regAge">Age</label>
+            <input type="number" id="regAge" name="age" min="1" max="120" placeholder="e.g., 24" required>
+          </div>
+        </div>
+
+        <div class="signup-grid">
+          <div>
+            <label for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" name="email" placeholder="name@email.com" autocomplete="email" spellcheck="false" required>
+          </div>
+          <div>
+            <label for="regPhone">Contact Number</label>
+            <input type="tel" id="regPhone" name="phone" placeholder="0917-000-0000" autocomplete="tel" required>
+          </div>
+        </div>
+
+        <label for="regAddress">Home Address</label>
+        <input type="text" id="regAddress" name="address" placeholder="Street, Barangay, City" autocomplete="street-address" required>
+
+        <label for="regUsername">Username</label>
+        <input type="text" id="regUsername" name="username" placeholder="Choose a login username" autocomplete="username" spellcheck="false" autocapitalize="none" required>
+
+        <div class="signup-grid">
+          <div>
+            <label for="regPassword">Password</label>
+            <input type="password" id="regPassword" name="password" placeholder="Create password" autocomplete="new-password" minlength="4" required>
+          </div>
+          <div>
+            <label for="regConfirmPassword">Confirm Password</label>
+            <input type="password" id="regConfirmPassword" name="confirm_password" placeholder="Repeat password" autocomplete="new-password" minlength="4" required>
+          </div>
+        </div>
+        <span class="input-help">New accounts are created strictly as Patient (User) role. Staff accounts are managed by Admin.</span>
+
+        <p id="signupMessage" aria-live="polite"></p>
+
+        <button type="submit">Create Patient Account</button>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="Login.html">Back to Sign In</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="../Shared/shared.js"></script>
+  <script src="signup.js"></script>
+</body>
+</html>

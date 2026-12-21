@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MRR Clinic - Patients</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../Shared/shared.css">
   <link rel="stylesheet" href="patients.css">
 </head>
@@ -18,12 +19,12 @@
       <div class="page-header">
         <div>
           <h1 id="pageTitle" class="page-title">Patients</h1>
-          <p id="pageSubtitle" class="page-subtitle">Manage registered patient profiles and contact records</p>
+          <p id="pageSubtitle" class="page-subtitle">Manage registered patient profiles, photos, and HMO details</p>
         </div>
 
         <div id="headerControls" class="header-actions">
           <div class="search-pill">
-            <input type="text" id="patientSearch" placeholder="Search patient name, phone, or email...">
+            <input type="text" id="patientSearch" aria-label="Search patient name, phone, or email" placeholder="Search patient name, phone, or email...">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
@@ -40,10 +41,11 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Full Name</th>
+                <th>Patient</th>
                 <th>Phone</th>
                 <th>Email</th>
-                <th>Birth Date</th>
+                <th>Age / Birth</th>
+                <th>Insurance / HMO</th>
                 <th>Address</th>
                 <th>Actions</th>
               </tr>
@@ -63,6 +65,20 @@
           </div>
         </div>
 
+        <div class="form-group">
+          <label for="profPhotoInput">Profile Picture</label>
+          <div class="photo-upload-box">
+            <div class="photo-upload-controls">
+              <div class="photo-upload-actions">
+                <input type="file" id="profPhotoInput" accept="image/*">
+                <button type="button" id="removeProfPhotoBtn" class="btn-sm btn-danger">Remove Photo</button>
+              </div>
+              <p class="photo-hint">Max 500 KB (recommended ~200 KB JPG/PNG for browser storage).</p>
+            </div>
+          </div>
+          <div id="profPhotoError" class="form-error-box hidden" style="margin-top: 8px;"></div>
+        </div>
+
         <form id="profileForm">
           <div class="form-row">
             <div class="form-group">
@@ -70,25 +86,42 @@
               <input type="text" id="profName" required>
             </div>
             <div class="form-group">
-              <label for="profPhone">Phone Number</label>
-              <input type="text" id="profPhone" required>
+              <label for="profAge">Age</label>
+              <input type="number" id="profAge" min="1" max="120" placeholder="e.g., 28">
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
+              <label for="profPhone">Phone Number</label>
+              <input type="text" id="profPhone" required>
+            </div>
+            <div class="form-group">
               <label for="profEmail">Email Address</label>
               <input type="email" id="profEmail" required>
             </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
               <label for="profBirth">Birth Date</label>
               <input type="date" id="profBirth">
             </div>
+            <div class="form-group">
+              <label for="profAddress">Home Address</label>
+              <input type="text" id="profAddress">
+            </div>
           </div>
 
-          <div class="form-group">
-            <label for="profAddress">Home Address</label>
-            <input type="text" id="profAddress">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="profInsuranceId">Insurance / HMO Provider</label>
+              <select id="profInsuranceId"></select>
+            </div>
+            <div class="form-group">
+              <label for="profPolicyNo">Policy / Member No. (Optional)</label>
+              <input type="text" id="profPolicyNo" placeholder="e.g., MXC-2026-0001">
+            </div>
           </div>
 
           <div class="form-group">
@@ -115,9 +148,31 @@
       <form id="patientForm">
         <input type="hidden" id="editPatientId">
 
-        <div class="form-group">
-          <label for="patName">Full Name</label>
-          <input type="text" id="patName" placeholder="e.g., Ana Lim" required>
+        <!-- Photo upload visible to Admin only -->
+        <div id="patPhotoGroup" class="form-group hidden">
+          <label for="patPhotoInput">Patient Profile Photo (Admin)</label>
+          <div class="photo-upload-box">
+            <div id="patPhotoPreview" class="photo-preview-circle">PT</div>
+            <div class="photo-upload-controls">
+              <div class="photo-upload-actions">
+                <input type="file" id="patPhotoInput" accept="image/*">
+                <button type="button" id="removePatPhotoBtn" class="btn-sm btn-danger">Remove Photo</button>
+              </div>
+              <p class="photo-hint">Max 500 KB (recommended ~200 KB JPG/PNG for browser storage).</p>
+            </div>
+          </div>
+          <div id="patPhotoError" class="form-error-box hidden" style="margin-top: 8px;"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="patName">Full Name</label>
+            <input type="text" id="patName" placeholder="e.g., Ana Lim" required>
+          </div>
+          <div class="form-group">
+            <label for="patAge">Age</label>
+            <input type="number" id="patAge" min="1" max="120" placeholder="e.g., 25">
+          </div>
         </div>
 
         <div class="form-row">
@@ -139,6 +194,17 @@
         <div class="form-group">
           <label for="patAddress">Address</label>
           <input type="text" id="patAddress" placeholder="City, Metro Manila">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="patInsuranceId">Insurance / HMO Provider</label>
+            <select id="patInsuranceId"></select>
+          </div>
+          <div class="form-group">
+            <label for="patPolicyNo">Policy / Member No.</label>
+            <input type="text" id="patPolicyNo" placeholder="Optional HMO ID">
+          </div>
         </div>
 
         <div class="form-group">

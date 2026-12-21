@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MRR Clinic - Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="Login.css">
 </head>
 <body>
@@ -24,17 +25,25 @@
     <h2>MRR CLINIC</h2>
     <p class="subtitle">Patient &amp; Appointment Management System</p>
 
+    <div id="loginMaintenanceNotice" class="login-maint-notice hidden" role="status"></div>
+
     <form id="loginForm">
       <label for="username">Username</label>
-      <input type="text" id="username" placeholder="Enter username" required>
+      <input type="text" id="username" name="username" placeholder="Enter username" autocomplete="username" spellcheck="false" autocapitalize="none" required>
 
       <label for="password">Password</label>
-      <input type="password" id="password" placeholder="Enter password" required>
+      <input type="password" id="password" name="password" placeholder="Enter password" autocomplete="current-password" required>
 
-      <p id="message"></p>
+      <p id="message" aria-live="polite"></p>
 
       <button type="submit">Sign In</button>
     </form>
+
+    <p class="auth-switch">
+      New patient? <a href="signup.html">Create Patient Account (Sign Up)</a>
+    </p>
+
+    <div id="loginClinicHours" class="clinic-hours-box"></div>
 
     <div class="demo">
       <strong>Demo Accounts:</strong><br>

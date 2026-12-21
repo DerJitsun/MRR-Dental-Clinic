@@ -41,6 +41,91 @@
   color: #1e3a8a;
 }
 
+.method-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #f1f5f9;
+  color: #1e3a8a;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Payment Modal Breakdown ---------- */
+.billing-modal-box {
+  max-width: 580px;
+}
+
+.promo-input-row,
+.amount-paid-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.promo-input-row input,
+.amount-paid-row input {
+  flex: 1;
+}
+
+.amount-paid-row button {
+  white-space: nowrap;
+  padding: 9px 12px;
+}
+
+.promo-feedback {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 16px;
+}
+
+.promo-feedback.valid {
+  color: #059669;
+}
+
+.promo-feedback.invalid {
+  color: #dc2626;
+}
+
+.req-tag {
+  color: #dc2626;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.breakdown-box {
+  background-color: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.breakdown-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #475569;
+}
+
+.breakdown-line.total {
+  padding-top: 6px;
+  border-top: 1px solid #dbeafe;
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.breakdown-line.balance {
+  color: #2563eb;
+  font-size: 14px;
+}
+
 @media (max-width: 780px) {
   .billing-summary {
     grid-template-columns: 1fr;

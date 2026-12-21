@@ -1,19 +1,31 @@
 const currentUser = renderAppShell("dashboard");
 
 if (currentUser) {
-  const patients = getTable("clinicPatients");
-  const doctors = getTable("clinicDoctors");
-  const services = getTable("clinicServices");
-  const appointments = getTable("clinicAppointments");
-  const billing = getTable("clinicBilling");
+  const patients = getTable("cpamsPatients");
+  const doctors = getTable("cpamsDoctors");
+  const services = getTable("cpamsServices");
+  const appointments = getTable("cpamsAppointments");
+  const billing = getTable("cpamsBilling");
+  const holidays = getTable("cpamsHolidays");
 
   const pageTitle = document.getElementById("pageTitle");
   const pageSubtitle = document.getElementById("pageSubtitle");
   const headerActions = document.getElementById("headerActions");
+  const clinicHoursStrip = document.getElementById("clinicHoursStrip");
   const kpiGrid = document.getElementById("kpiGrid");
   const insightsSection = document.getElementById("insightsSection");
+  const clinicUpdatesSection = document.getElementById("clinicUpdatesSection");
   const tableHeading = document.getElementById("tableHeading");
   const tableBody = document.getElementById("appointmentTable");
+
+  // Show Clinic Operating Hours on Home page for all roles
+  const settings = getSettings();
+  clinicHoursStrip.innerHTML =
+    "Clinic Hours: " +
+    formatClinicHoursText() +
+    " &nbsp;|&nbsp; Slot Interval: " +
+    settings.slot_minutes +
+    " mins";
 
   // Smooth count-up animation for KPI card numbers
   function animateNumber(elementId, targetValue, isPeso, delay) {
@@ -54,14 +66,125 @@ if (currentUser) {
     }, delay);
   }
 
+  // Get safe final payable amount from a billing row
+  function getBillFinalAmount(bill) {
+    if (bill.final_amount !== undefined) {
+      return Number(bill.final_amount || 0);
+    }
+    return Number(bill.total_amount || 0);
+  }
+
+  function getBillBalance(bill) {
+    if (bill.balance !== undefined) {
+      return Math.max(Number(bill.balance || 0), 0);
+    }
+    return Math.max(getBillFinalAmount(bill) - Number(bill.amount_paid || 0), 0);
+  }
+
   // Find the billing record linked to an appointment
   function findBillingForAppointment(appointmentId) {
     for (let i = 0; i < billing.length; i++) {
-      if (billing[i].appointment_id === appointmentId) {
+      if (Number(billing[i].appointment_id) === Number(appointmentId)) {
         return billing[i];
       }
     }
     return null;
+  }
+
+  // Render Active Promos banner + Upcoming Holidays panel
+  function renderClinicUpdates() {
+    const today = getTodayDate();
+    const activePromos = getActivePromosForDate(today);
+
+    let promosHtml = "";
+    if (activePromos.length === 0) {
+      promosHtml = '<p class="muted-text">No active promo codes right now.</p>';
+    } else {
+      promosHtml += '<ul class="promo-list">';
+      for (let i = 0; i < activePromos.length; i++) {
+        const p = activePromos[i];
+        let scopeText = "All services";
+        if (p.applicable_service_id !== null && p.applicable_service_id !== "") {
+          const svc = findById(services, "service_id", p.applicable_service_id);
+          if (svc) scopeText = svc.service_name;
+        }
+        let valueLabel = p.discount_value + "% off";
+        if (p.discount_type === "Fixed") {
+          valueLabel = formatPeso(p.discount_value) + " off";
+        }
+
+        promosHtml +=
+          '<li class="promo-item">' +
+            '<div>' +
+              '<div class="promo-item-title">' + p.title + '</div>' +
+              '<div class="promo-item-desc">' + valueLabel + " · " + scopeText + " · Valid until " + p.end_date + "</div>" +
+            '</div>' +
+            '<div class="promo-item-actions">' +
+              '<span class="promo-chip">' + p.promo_code + '</span>' +
+              '<button type="button" class="btn-copy-code" data-copy-promo="' + p.promo_code + '">Copy Code</button>' +
+            '</div>' +
+          '</li>';
+      }
+      promosHtml += '</ul>';
+    }
+
+    // Collect and sort upcoming holidays from today onward
+    const upcomingHolidays = [];
+    for (let i = 0; i < holidays.length; i++) {
+      if (holidays[i].holiday_date >= today) {
+        upcomingHolidays.push(holidays[i]);
+      }
+    }
+    upcomingHolidays.sort(function (a, b) {
+      if (a.holiday_date < b.holiday_date) return -1;
+      if (a.holiday_date > b.holiday_date) return 1;
+      return 0;
+    });
+
+    let holidaysHtml = "";
+    const showLimit = Math.min(upcomingHolidays.length, 5);
+    if (showLimit === 0) {
+      holidaysHtml = '<p class="muted-text">No upcoming holidays scheduled.</p>';
+    } else {
+      holidaysHtml += '<ul class="holiday-list">';
+      for (let i = 0; i < showLimit; i++) {
+        const h = upcomingHolidays[i];
+        let pillClass = "holiday-type-pill";
+        if (h.holiday_type === "Regular Holiday") {
+          pillClass += " regular";
+        } else if (h.holiday_type === "Clinic Closed") {
+          pillClass += " closed";
+        }
+        holidaysHtml +=
+          '<li class="holiday-item">' +
+            '<div>' +
+              '<div class="holiday-item-name">' + h.holiday_name + '</div>' +
+              '<div class="holiday-item-date">' + h.holiday_date + " (" + getDayNameFromDate(h.holiday_date) + ')</div>' +
+            '</div>' +
+            '<span class="' + pillClass + '">' + h.holiday_type + '</span>' +
+          '</li>';
+      }
+      holidaysHtml += '</ul>';
+    }
+
+    clinicUpdatesSection.innerHTML =
+      '<div class="insights-grid">' +
+        '<div class="panel insight-card">' +
+          '<div class="panel-header" style="margin-bottom: 10px;">' +
+            '<div>' +
+              '<h3>Active Promos &amp; Vouchers</h3>' +
+              '<p class="insight-subtitle" style="margin-bottom: 0;">Copy a promo code to apply during booking or billing</p>' +
+            '</div>' +
+            '<a href="../Services/services.html" class="btn-sm btn-link">View Services</a>' +
+          '</div>' +
+          promosHtml +
+        '</div>' +
+        '<div class="panel insight-card">' +
+          '<h3>Upcoming Holidays &amp; Closed Dates</h3>' +
+          '<p class="insight-subtitle">Appointments cannot be booked on these closed clinic dates</p>' +
+          holidaysHtml +
+        '</div>' +
+      '</div>';
   }
 
   // Render up to 6 most recent appointments
@@ -128,7 +251,7 @@ if (currentUser) {
   // ---------- USER (PATIENT PORTAL) HOME ----------
   function loadUserHome() {
     pageTitle.textContent = "Welcome back, " + getFirstName(currentUser.full_name);
-    pageSubtitle.textContent = "View your appointments, billing summary, and book a dentist anytime";
+    pageSubtitle.textContent = "View your appointments, billing summary, promos, and clinic schedule";
     headerActions.innerHTML =
       '<a href="../Doctors/doctors.html" class="btn-primary btn-link">Find a Dentist</a>';
 
@@ -136,7 +259,7 @@ if (currentUser) {
     let upcomingCount = 0;
 
     for (let i = 0; i < appointments.length; i++) {
-      if (appointments[i].patient_id === currentUser.patient_id) {
+      if (Number(appointments[i].patient_id) === Number(currentUser.patient_id)) {
         myAppointments.push(appointments[i]);
         if (appointments[i].status === "Scheduled") {
           upcomingCount++;
@@ -148,13 +271,9 @@ if (currentUser) {
     let myPaid = 0;
 
     for (let i = 0; i < billing.length; i++) {
-      if (billing[i].patient_id === currentUser.patient_id) {
-        const paid = Number(billing[i].amount_paid || 0);
-        const total = Number(billing[i].total_amount || 0);
-        myPaid += paid;
-        if (total - paid > 0) {
-          myPending += total - paid;
-        }
+      if (Number(billing[i].patient_id) === Number(currentUser.patient_id)) {
+        myPaid += Number(billing[i].amount_paid || 0);
+        myPending += getBillBalance(billing[i]);
       }
     }
 
@@ -173,11 +292,12 @@ if (currentUser) {
       '<div class="panel portal-banner">' +
         '<div>' +
           '<h3>Need a checkup, cleaning, or braces consultation?</h3>' +
-          '<p>Search all 25 dental services and book directly with our 4 specialist dentists.</p>' +
+          '<p>Search all ' + services.length + ' dental services and book directly with our ' + doctors.length + ' specialist dentists.</p>' +
         '</div>' +
         '<a href="../Doctors/doctors.html" class="btn-primary btn-link">Search Services &amp; Book</a>' +
       '</div>';
 
+    renderClinicUpdates();
     tableHeading.textContent = "My Recent Appointments";
     renderRecentAppointments(myAppointments, true);
   }
@@ -200,11 +320,11 @@ if (currentUser) {
     let collectedRevenue = 0;
 
     for (let i = 0; i < billing.length; i++) {
-      const total = Number(billing[i].total_amount || 0);
       const paid = Number(billing[i].amount_paid || 0);
+      const balance = getBillBalance(billing[i]);
       collectedRevenue += paid;
-      if (total - paid > 0) {
-        pendingBalanceTotal += total - paid;
+      if (balance > 0) {
+        pendingBalanceTotal += balance;
         unpaidCount++;
       }
     }
@@ -220,14 +340,14 @@ if (currentUser) {
     animateNumber("kpi3", pendingBalanceTotal, true, 260);
     animateNumber("kpi4", collectedRevenue, true, 340);
 
-    // Count Saturday peak bookings and count how many times each service was booked
+    // Count Saturday peak bookings using local date parsing
     let saturdayBookings = 0;
     const serviceTotals = [];
 
     for (let i = 0; i < services.length; i++) {
       let count = 0;
       for (let j = 0; j < appointments.length; j++) {
-        if (appointments[j].service_id === services[i].service_id) {
+        if (Number(appointments[j].service_id) === Number(services[i].service_id)) {
           count++;
         }
       }
@@ -237,11 +357,8 @@ if (currentUser) {
     }
 
     for (let i = 0; i < appointments.length; i++) {
-      if (appointments[i].appointment_date) {
-        const apptDate = new Date(appointments[i].appointment_date + "T00:00:00");
-        if (apptDate.getDay() === 6) {
-          saturdayBookings++;
-        }
+      if (getDayNameFromDate(appointments[i].appointment_date) === "Saturday") {
+        saturdayBookings++;
       }
     }
 
@@ -289,9 +406,18 @@ if (currentUser) {
         '</div>' +
       '</div>';
 
+    renderClinicUpdates();
     tableHeading.textContent = "Recent Clinic Appointments";
     renderRecentAppointments(appointments, false);
   }
+
+  // Handle one-click Copy Code buttons inside Active Promos
+  clinicUpdatesSection.addEventListener("click", function (event) {
+    const copyBtn = event.target.closest("[data-copy-promo]");
+    if (copyBtn) {
+      copyTextToClipboard(copyBtn.getAttribute("data-copy-promo"));
+    }
+  });
 
   // Load the matching Home screen for the logged-in role
   if (currentUser.role === "User") {

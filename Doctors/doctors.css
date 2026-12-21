@@ -198,6 +198,42 @@
   grid-column: 1 / -1;
 }
 
+.mini-avatar {
+  overflow: hidden;
+}
+
+.promo-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.promo-input-row input {
+  flex: 1;
+}
+
+.promo-feedback {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 16px;
+}
+
+.promo-feedback.valid {
+  color: #059669;
+}
+
+.promo-feedback.invalid {
+  color: #dc2626;
+}
+
+.doctor-schedule-line {
+  font-size: 11.5px;
+  color: #2563eb;
+  font-weight: 600;
+  margin: -6px 0 12px 0;
+}
+
 @media (max-width: 1200px) {
   .doctor-grid {
     grid-template-columns: repeat(2, 1fr);

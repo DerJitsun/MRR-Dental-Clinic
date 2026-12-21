@@ -14,6 +14,8 @@ if (currentUser) {
 
   const apptModal = setupModal("apptModal", "closeApptModal", "cancelApptBtn");
   const apptModalTitle = document.getElementById("apptModalTitle");
+  const apptClinicHours = document.getElementById("apptClinicHours");
+  const apptScheduleAlert = document.getElementById("apptScheduleAlert");
   const apptForm = document.getElementById("apptForm");
   const editApptId = document.getElementById("editApptId");
   const apptPatientId = document.getElementById("apptPatientId");
@@ -44,13 +46,23 @@ if (currentUser) {
       '<button type="button" id="newApptBtn" class="btn-primary">+ New Appointment</button>';
   }
 
-  // ---------- 2. Helper Functions for Dropdowns ----------
+  // ---------- 2. Helper Functions for Dropdowns & Conflict Checks ----------
+  function showApptAlert(msg) {
+    apptScheduleAlert.textContent = msg;
+    apptScheduleAlert.classList.remove("hidden");
+  }
+
+  function hideApptAlert() {
+    apptScheduleAlert.textContent = "";
+    apptScheduleAlert.classList.add("hidden");
+  }
+
   function fillServicesForDoctor(doctorId, selectedServiceId) {
-    const services = getTable("clinicServices");
+    const services = getTable("cpamsServices");
     let optionsHtml = "";
 
     for (let i = 0; i < services.length; i++) {
-      if (services[i].doctor_id === Number(doctorId)) {
+      if (Number(services[i].doctor_id) === Number(doctorId)) {
         optionsHtml +=
           '<option value="' + services[i].service_id + '">' +
             services[i].service_name + " (" + formatPeso(services[i].standard_fee) + ")" +
@@ -64,9 +76,105 @@ if (currentUser) {
     }
   }
 
+  // Populate dynamic time slots and mark booked slots (excluding current edit ID)
+  function refreshApptSlots(preferredTime) {
+    const editId = editApptId.value ? Number(editApptId.value) : null;
+    const selectedDate = apptDate.value;
+    const doctorId = Number(apptDoctorId.value);
+    const patientId = Number(apptPatientId.value);
+    const isCancelled = apptStatus.value === "Cancelled";
+    const normPreferred = normalizeTime24(preferredTime);
+
+    const slots = generateClinicTimeSlots();
+
+    // Always let staff preserve or select an existing slot when marking Cancelled
+    if (isCancelled) {
+      hideApptAlert();
+      apptTime.disabled = false;
+      const list = slots.slice();
+      if (normPreferred && list.indexOf(normPreferred) === -1) {
+        list.unshift(normPreferred);
+      }
+      let cancelHtml = "";
+      for (let i = 0; i < list.length; i++) {
+        cancelHtml += '<option value="' + list[i] + '">' + formatTime12Hour(list[i]) + "</option>";
+      }
+      apptTime.innerHTML = cancelHtml || '<option value="09:00">9:00 AM</option>';
+      if (normPreferred) {
+        apptTime.value = normPreferred;
+      }
+      return;
+    }
+
+    const avail = checkClinicDateAvailability(selectedDate);
+    if (!avail.available) {
+      showApptAlert(avail.reason);
+      apptTime.innerHTML = '<option value="">Clinic Closed</option>';
+      apptTime.disabled = true;
+      return;
+    }
+
+    if (slots.length === 0) {
+      showApptAlert("No clinic time slots configured. Check Settings.");
+      apptTime.innerHTML = '<option value="">No Slots Available</option>';
+      apptTime.disabled = true;
+      return;
+    }
+
+    // Preserve legacy off-interval time when editing an older appointment
+    const renderSlots = slots.slice();
+    if (editId !== null && normPreferred && renderSlots.indexOf(normPreferred) === -1) {
+      renderSlots.push(normPreferred);
+      renderSlots.sort();
+    }
+
+    apptTime.disabled = false;
+    let html = "";
+    let firstOpen = "";
+    let preferredOpen = false;
+    let openCount = 0;
+
+    for (let i = 0; i < renderSlots.length; i++) {
+      const slot = renderSlots[i];
+      const conflict = findAppointmentConflict(selectedDate, slot, doctorId, patientId, editId);
+      if (conflict.conflict) {
+        html +=
+          '<option value="' + slot + '" disabled>' +
+            formatTime12Hour(slot) + " (Booked)" +
+          "</option>";
+      } else {
+        openCount++;
+        if (!firstOpen) firstOpen = slot;
+        if (normPreferred && normPreferred === slot) {
+          preferredOpen = true;
+        }
+        html += '<option value="' + slot + '">' + formatTime12Hour(slot) + "</option>";
+      }
+    }
+
+    apptTime.innerHTML = html;
+
+    if (openCount === 0) {
+      showApptAlert("All time slots on " + selectedDate + " are already booked.");
+      apptTime.disabled = true;
+      return;
+    }
+
+    hideApptAlert();
+    if (preferredOpen) {
+      apptTime.value = normPreferred;
+    } else {
+      apptTime.value = firstOpen;
+    }
+  }
+
   function buildStatusSelect(appt) {
     const statuses = ["Scheduled", "Completed", "Cancelled"];
-    let html = '<select class="inline-status" data-status-appt="' + appt.appointment_id + '">';
+    let html =
+      '<select id="statusSelect_' + appt.appointment_id +
+      '" name="appointment_status_' + appt.appointment_id +
+      '" aria-label="Status for appointment #' + appt.appointment_id +
+      '" class="inline-status" data-status-appt="' + appt.appointment_id + '">';
 
     for (let i = 0; i < statuses.length; i++) {
       let selected = "";
@@ -82,10 +190,10 @@ if (currentUser) {
 
   // ---------- 3. Render Appointments Table ----------
   function renderAppointments() {
-    const appointments = getTable("clinicAppointments");
-    const patients = getTable("clinicPatients");
-    const doctors = getTable("clinicDoctors");
-    const services = getTable("clinicServices");
+    const appointments = getTable("cpamsAppointments");
+    const patients = getTable("cpamsPatients");
+    const doctors = getTable("cpamsDoctors");
+    const services = getTable("cpamsServices");
 
     const query = apptSearch.value.trim().toLowerCase();
     const filterStatus = statusFilter.value;
@@ -96,7 +204,7 @@ if (currentUser) {
     for (let i = appointments.length - 1; i >= 0; i--) {
       const appt = appointments[i];
 
-      if (isUser && appt.patient_id !== currentUser.patient_id) {
+      if (isUser && Number(appt.patient_id) !== Number(currentUser.patient_id)) {
         continue;
       }
       if (filterStatus !== "All" && appt.status !== filterStatus) {
@@ -131,6 +239,9 @@ if (currentUser) {
       let noteHtml = "";
       if (appt.notes) {
         noteHtml = '<span class="sub-note">' + appt.notes + "</span>";
+      }
+      if (appt.promo_code) {
+        noteHtml += '<span class="sub-note">Promo: ' + appt.promo_code + " (-" + formatPeso(appt.promo_discount || 0) + ")</span>";
       }
 
       if (isUser) {
@@ -182,12 +293,15 @@ if (currentUser) {
 
   // ---------- 4. Add & Edit Appointment Modal ----------
   function openApptModal(appointmentId) {
-    const patients = getTable("clinicPatients");
-    const doctors = getTable("clinicDoctors");
-    const appointments = getTable("clinicAppointments");
+    const patients = getTable("cpamsPatients");
+    const doctors = getTable("cpamsDoctors");
+    const appointments = getTable("cpamsAppointments");
 
     fillSelectOptions(apptPatientId, patients, "patient_id", "full_name");
     fillSelectOptions(apptDoctorId, doctors, "doctor_id", "full_name");
+    apptClinicHours.innerHTML = "<strong>Clinic Hours:</strong> " + formatClinicHoursText();
+
+    let desiredTime = "09:00";
 
     if (appointmentId) {
       const appt = findById(appointments, "appointment_id", appointmentId);
@@ -198,9 +312,9 @@ if (currentUser) {
       apptDoctorId.value = appt.doctor_id;
       fillServicesForDoctor(appt.doctor_id, appt.service_id);
       apptDate.value = appt.appointment_date;
-      apptTime.value = appt.appointment_time;
       apptStatus.value = appt.status;
       apptNotes.value = appt.notes || "";
+      desiredTime = normalizeTime24(appt.appointment_time);
     } else {
       apptModalTitle.textContent = "Schedule New Appointment";
       editApptId.value = "";
@@ -208,12 +322,12 @@ if (currentUser) {
         apptDoctorId.value = doctors[0].doctor_id;
         fillServicesForDoctor(doctors[0].doctor_id, null);
       }
-      apptDate.value = getTomorrowDate();
-      apptTime.value = "09:00";
+      apptDate.value = getNextOpenClinicDate();
       apptStatus.value = "Scheduled";
       apptNotes.value = "";
     }
 
+    refreshApptSlots(desiredTime);
     apptModal.open();
   }
 
@@ -226,33 +340,68 @@ if (currentUser) {
 
   apptDoctorId.addEventListener("change", function () {
     fillServicesForDoctor(apptDoctorId.value, null);
+    refreshApptSlots(apptTime.value);
+  });
+
+  apptDate.addEventListener("change", function () {
+    refreshApptSlots(apptTime.value);
+  });
+
+  apptPatientId.addEventListener("change", function () {
+    refreshApptSlots(apptTime.value);
+  });
+
+  apptStatus.addEventListener("change", function () {
+    refreshApptSlots(apptTime.value);
   });
 
   apptForm.addEventListener("submit", function (event) {
     event.preventDefault();
     if (isUser) return;
 
-    const appointments = getTable("clinicAppointments");
-    const billing = getTable("clinicBilling");
+    const editId = editApptId.value ? Number(editApptId.value) : null;
     const selectedServiceId = Number(apptServiceId.value);
     const selectedPatientId = Number(apptPatientId.value);
-    const svc = findById(getTable("clinicServices"), "service_id", selectedServiceId);
+    const selectedDoctorId = Number(apptDoctorId.value);
+    const selectedDate = apptDate.value;
+    const selectedTime = normalizeTime24(apptTime.value);
+    const selectedStatus = apptStatus.value;
 
-    let serviceFee = 0;
-    if (svc) {
-      serviceFee = svc.standard_fee;
+    // Validate open day, holiday & double-booking unless marking Cancelled
+    if (selectedStatus !== "Cancelled") {
+      const avail = checkClinicDateAvailability(selectedDate);
+      if (!avail.available) {
+        showApptAlert(avail.reason);
+        return;
+      }
+
+      if (!selectedTime || apptTime.disabled) {
+        showApptAlert("Please select an available time slot.");
+        return;
+      }
+
+      const conflict = findAppointmentConflict(selectedDate, selectedTime, selectedDoctorId, selectedPatientId, editId);
+      if (conflict.conflict) {
+        refreshApptSlots(null);
+        showApptAlert(conflict.reason);
+        return;
+      }
     }
 
-    if (editApptId.value) {
-      const targetId = Number(editApptId.value);
+    const appointments = getTable("cpamsAppointments");
+    const billing = getTable("cpamsBilling");
+    const svc = findById(getTable("cpamsServices"), "service_id", selectedServiceId);
+    const serviceFee = svc ? Number(svc.standard_fee || 0) : 0;
+
+    if (editId !== null) {
       for (let i = 0; i < appointments.length; i++) {
-        if (appointments[i].appointment_id === targetId) {
+        if (Number(appointments[i].appointment_id) === editId) {
           appointments[i].patient_id = selectedPatientId;
-          appointments[i].doctor_id = Number(apptDoctorId.value);
+          appointments[i].doctor_id = selectedDoctorId;
           appointments[i].service_id = selectedServiceId;
-          appointments[i].appointment_date = apptDate.value;
-          appointments[i].appointment_time = apptTime.value;
-          appointments[i].status = apptStatus.value;
+          appointments[i].appointment_date = selectedDate;
+          appointments[i].appointment_time = selectedTime || appointments[i].appointment_time;
+          appointments[i].status = selectedStatus;
           appointments[i].notes = apptNotes.value.trim();
           break;
         }
@@ -260,28 +409,55 @@ if (currentUser) {
 
       // Sync linked billing record if still unpaid
       for (let i = 0; i < billing.length; i++) {
-        if (billing[i].appointment_id === targetId) {
+        if (Number(billing[i].appointment_id) === editId) {
           billing[i].patient_id = selectedPatientId;
           billing[i].service_id = selectedServiceId;
-          if (billing[i].payment_status === "Unpaid") {
-            billing[i].total_amount = serviceFee;
+          if (billing[i].payment_status === "Unpaid" && Number(billing[i].amount_paid || 0) === 0) {
+            const disc = findById(getTable("cpamsDiscounts"), "discount_id", billing[i].discount_id || 1);
+            const discPct = disc ? Number(disc.discount_percent || 0) : 0;
+            let promoAmt = Number(billing[i].promo_discount || 0);
+            if (billing[i].promo_code) {
+              const pCheck = validatePromoCode(billing[i].promo_code, selectedServiceId, serviceFee, selectedDate);
+              promoAmt = pCheck.valid ? pCheck.discountAmount : 0;
+              if (!pCheck.valid) {
+                billing[i].promo_code = "";
+              }
+            }
+            const calc = calculateBillingBreakdown(
+              serviceFee,
+              discPct,
+              promoAmt,
+              billing[i].insurance_coverage || 0,
+              billing[i].amount_paid || 0
+            );
+            billing[i].base_amount = calc.base_amount;
+            billing[i].discount_amount = calc.discount_amount;
+            billing[i].promo_discount = calc.promo_discount;
+            billing[i].final_amount = calc.final_amount;
+            billing[i].total_amount = calc.final_amount;
+            billing[i].balance = calc.balance;
+            billing[i].payment_status = calc.payment_status;
           }
           break;
         }
       }
-
-      showToast("Appointment updated!");
     } else {
       const newApptId = getNextId(appointments, "appointment_id");
+      const patient = findById(getTable("cpamsPatients"), "patient_id", selectedPatientId);
+      const calc = calculateBillingBreakdown(serviceFee, 0, 0, 0, 0);
+
       appointments.push({
         appointment_id: newApptId,
         patient_id: selectedPatientId,
-        doctor_id: Number(apptDoctorId.value),
+        doctor_id: selectedDoctorId,
         service_id: selectedServiceId,
-        appointment_date: apptDate.value,
-        appointment_time: apptTime.value,
-        status: apptStatus.value,
-        notes: apptNotes.value.trim()
+        appointment_date: selectedDate,
+        appointment_time: selectedTime,
+        status: selectedStatus,
+        notes: apptNotes.value.trim(),
+        promo_code: "",
+        promo_discount: 0,
+        preferred_payment_method: "Cash"
       });
 
       billing.push({
@@ -289,19 +465,41 @@ if (currentUser) {
         appointment_id: newApptId,
         patient_id: selectedPatientId,
         service_id: selectedServiceId,
-        total_amount: serviceFee,
+        base_amount: calc.base_amount,
+        discount_id: 1,
+        discount_name: "None",
+        discount_id_number: "",
+        discount_amount: 0,
+        promo_code: "",
+        promo_discount: 0,
+        insurance_id: patient && patient.insurance_id ? Number(patient.insurance_id) : 1,
+        policy_no: patient && patient.policy_no ? patient.policy_no : "",
+        insurance_coverage: 0,
+        final_amount: calc.final_amount,
+        total_amount: calc.final_amount,
         amount_paid: 0,
-        payment_status: "Unpaid",
+        balance: calc.balance,
+        payment_method: "Cash",
+        payment_reference: "",
+        payment_status: calc.payment_status,
         payment_date: ""
       });
-
-      showToast("Appointment scheduled and billing created!");
     }
 
-    saveTable("clinicAppointments", appointments);
-    saveTable("clinicBilling", billing);
+    if (!saveTable("cpamsAppointments", appointments)) {
+      return;
+    }
+    if (!saveTable("cpamsBilling", billing)) {
+      return;
+    }
+
     apptModal.close();
     renderAppointments();
+    if (editId !== null) {
+      showToast("Appointment updated!");
+    } else {
+      showToast("Appointment scheduled and billing created!");
+    }
   });
 
   // ---------- 5. Table Status & Action Listeners ----------
@@ -310,16 +508,39 @@ if (currentUser) {
     if (!statusSelect || isUser) return;
 
     const apptId = Number(statusSelect.getAttribute("data-status-appt"));
-    const appointments = getTable("clinicAppointments");
+    const newStatus = statusSelect.value;
+    const appointments = getTable("cpamsAppointments");
+    let target = null;
+
     for (let i = 0; i < appointments.length; i++) {
-      if (appointments[i].appointment_id === apptId) {
-        appointments[i].status = statusSelect.value;
+      if (Number(appointments[i].appointment_id) === apptId) {
+        target = appointments[i];
         break;
       }
     }
+    if (!target) return;
 
-    saveTable("clinicAppointments", appointments);
-    showToast("Appointment #" + apptId + " marked as " + statusSelect.value + ".");
+    // Prevent re-activating a cancelled appointment if its slot is now taken
+    if (target.status === "Cancelled" && newStatus !== "Cancelled") {
+      const conflict = findAppointmentConflict(
+        target.appointment_date,
+        target.appointment_time,
+        target.doctor_id,
+        target.patient_id,
+        apptId
+      );
+      if (conflict.conflict) {
+        statusSelect.value = target.status;
+        showToast("Cannot reactivate: " + conflict.reason);
+        return;
+      }
+    }
+
+    target.status = newStatus;
+    if (!saveTable("cpamsAppointments", appointments)) {
+      return;
+    }
+    showToast("Appointment #" + apptId + " marked as " + newStatus + ".");
   });
 
   apptTableBody.addEventListener("click", function (event) {
@@ -334,8 +555,8 @@ if (currentUser) {
       const apptId = Number(deleteBtn.getAttribute("data-delete-appt"));
       if (!confirm("Delete appointment #" + apptId + " and its linked billing record?")) return;
 
-      deleteById("clinicAppointments", "appointment_id", apptId);
-      deleteById("clinicBilling", "appointment_id", apptId);
+      deleteById("cpamsAppointments", "appointment_id", apptId);
+      deleteById("cpamsBilling", "appointment_id", apptId);
       renderAppointments();
       showToast("Appointment deleted.");
       return;
@@ -344,17 +565,19 @@ if (currentUser) {
     const cancelBtn = event.target.closest("[data-user-cancel]");
     if (cancelBtn && isUser) {
       const apptId = Number(cancelBtn.getAttribute("data-user-cancel"));
-      const appointments = getTable("clinicAppointments");
+      const appointments = getTable("cpamsAppointments");
       for (let i = 0; i < appointments.length; i++) {
         if (
-          appointments[i].appointment_id === apptId &&
-          appointments[i].patient_id === currentUser.patient_id
+          Number(appointments[i].appointment_id) === apptId &&
+          Number(appointments[i].patient_id) === Number(currentUser.patient_id)
         ) {
           appointments[i].status = "Cancelled";
           break;
         }
       }
-      saveTable("clinicAppointments", appointments);
+      if (!saveTable("cpamsAppointments", appointments)) {
+        return;
+      }
       renderAppointments();
       showToast("Your appointment has been cancelled.");
     }

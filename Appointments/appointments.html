@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MRR Clinic - Appointments</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../Shared/shared.css">
   <link rel="stylesheet" href="appointments.css">
 </head>
@@ -23,13 +24,13 @@
 
         <div class="header-actions">
           <div class="search-pill">
-            <input type="text" id="apptSearch" placeholder="Search patient, doctor, or service...">
+            <input type="text" id="apptSearch" aria-label="Search patient, doctor, or service" placeholder="Search patient, doctor, or service...">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <select id="statusFilter" class="filter-select">
+          <select id="statusFilter" aria-label="Filter by appointment status" class="filter-select">
             <option value="All">All Statuses</option>
             <option value="Scheduled">Scheduled</option>
             <option value="Completed">Completed</option>
@@ -71,6 +72,8 @@
       <form id="apptForm">
         <input type="hidden" id="editApptId">
 
+        <div id="apptClinicHours" class="clinic-hours-pill"></div>
+
         <div class="form-group">
           <label for="apptPatientId">Patient</label>
           <select id="apptPatientId" required></select>
@@ -93,19 +96,11 @@
           </div>
           <div class="form-group">
             <label for="apptTime">Time</label>
-            <select id="apptTime" required>
-              <option value="09:00">9:00 AM</option>
-              <option value="09:30">9:30 AM</option>
-              <option value="10:00">10:00 AM</option>
-              <option value="10:30">10:30 AM</option>
-              <option value="11:00">11:00 AM</option>
-              <option value="13:00">1:00 PM</option>
-              <option value="14:00">2:00 PM</option>
-              <option value="15:00">3:00 PM</option>
-              <option value="16:00">4:00 PM</option>
-            </select>
+            <select id="apptTime" required></select>
           </div>
         </div>
+
+        <div id="apptScheduleAlert" class="form-error-box hidden" role="alert"></div>
 
         <div class="form-group">
           <label for="apptStatus">Status</label>

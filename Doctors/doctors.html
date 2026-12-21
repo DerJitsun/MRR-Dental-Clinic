@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MRR Clinic - Dentists</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../Shared/shared.css">
   <link rel="stylesheet" href="doctors.css">
 </head>
@@ -23,7 +24,7 @@
 
         <div class="header-actions">
           <div class="search-pill">
-            <input type="text" id="doctorSearch" placeholder="Search a dental service or doctor...">
+            <input type="text" id="doctorSearch" aria-label="Search a dental service or doctor" placeholder="Search a dental service or doctor...">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
@@ -59,6 +60,8 @@
           </div>
         </div>
 
+        <div id="modalClinicHours" class="clinic-hours-pill"></div>
+
         <div id="patientSelectGroup" class="form-group">
           <label for="bookPatientId">Patient</label>
           <select id="bookPatientId" required></select>
@@ -77,16 +80,25 @@
           </div>
           <div class="form-group">
             <label for="bookTime">Preferred Time</label>
-            <select id="bookTime" required>
-              <option value="09:00">9:00 AM</option>
-              <option value="10:00">10:00 AM</option>
-              <option value="11:00">11:00 AM</option>
-              <option value="13:00">1:00 PM</option>
-              <option value="14:00">2:00 PM</option>
-              <option value="15:00">3:00 PM</option>
-              <option value="16:00">4:00 PM</option>
-            </select>
+            <select id="bookTime" required></select>
           </div>
+        </div>
+
+        <div id="bookScheduleAlert" class="form-error-box hidden" role="alert"></div>
+
+        <div class="form-group">
+          <label for="bookPromoCode">Promo Code (Optional)</label>
+          <div class="promo-input-row">
+            <input type="text" id="bookPromoCode" placeholder="e.g., WELCOME10, CLEAN200, SMILE5" autocapitalize="characters" spellcheck="false">
+            <button type="button" id="applyBookPromoBtn" class="btn-secondary">Apply</button>
+            <button type="button" id="clearBookPromoBtn" class="btn-sm hidden">Clear</button>
+          </div>
+          <div id="bookPromoFeedback" class="promo-feedback"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="bookPaymentMethod">Preferred Payment Method</label>
+          <select id="bookPaymentMethod" required></select>
         </div>
 
         <div class="form-group">
@@ -114,6 +126,21 @@
         <input type="hidden" id="editDoctorId">
 
         <div class="form-group">
+          <label for="docPhotoInput">Doctor Portrait Photo</label>
+          <div class="photo-upload-box">
+            <div id="docPhotoPreview" class="photo-preview-circle">DR</div>
+            <div class="photo-upload-controls">
+              <div class="photo-upload-actions">
+                <input type="file" id="docPhotoInput" accept="image/*">
+                <button type="button" id="removeDocPhotoBtn" class="btn-sm btn-danger">Remove Photo</button>
+              </div>
+              <p class="photo-hint">Max 500 KB (recommended ~200 KB JPG/PNG for browser storage).</p>
+            </div>
+          </div>
+          <div id="docPhotoError" class="form-error-box hidden" style="margin-top: 8px;"></div>
+        </div>
+
+        <div class="form-group">
           <label for="docFullName">Doctor Full Name</label>
           <input type="text" id="docFullName" placeholder="e.g., Dr. Elena Cruz" required>
         </div>
@@ -125,7 +152,7 @@
 
         <div class="form-group">
           <label for="docSchedule">Clinic Schedule</label>
-          <input type="text" id="docSchedule" placeholder="e.g., Mon - Sat, 9:00 AM - 5:00 PM" required>
+          <input type="text" id="docSchedule" placeholder="e.g., Mon - Sat, 9:00 AM - 4:00 PM" required>
         </div>
 
         <div class="modal-footer">

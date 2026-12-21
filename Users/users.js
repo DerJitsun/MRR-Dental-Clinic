@@ -27,7 +27,7 @@ if (currentUser) {
   }
 
   function populatePatientOptions() {
-    const patients = getTable("clinicPatients");
+    const patients = getTable("cpamsPatients");
     let optionsHtml = "";
     for (let i = 0; i < patients.length; i++) {
       optionsHtml +=
@@ -40,8 +40,8 @@ if (currentUser) {
 
   // ---------- 2. Render User Accounts Table ----------
   function renderUsers() {
-    const users = getTable("clinicUsers");
-    const patients = getTable("clinicPatients");
+    const users = getTable("cpamsUsers");
+    const patients = getTable("cpamsPatients");
     const query = userSearch.value.trim().toLowerCase();
 
     let html = "";
@@ -67,7 +67,7 @@ if (currentUser) {
       const roleClass = u.role.toLowerCase();
 
       let deleteBtn = '<button type="button" class="btn-sm btn-danger" data-delete-user="' + u.user_id + '">Delete</button>';
-      if (u.user_id === currentUser.user_id) {
+      if (Number(u.user_id) === Number(currentUser.user_id)) {
         deleteBtn = '<span class="muted-text">Current</span>';
       }
 
@@ -100,7 +100,7 @@ if (currentUser) {
     populatePatientOptions();
 
     if (userId) {
-      const u = findById(getTable("clinicUsers"), "user_id", userId);
+      const u = findById(getTable("cpamsUsers"), "user_id", userId);
       if (!u) return;
       userModalTitle.textContent = "Edit User #" + u.user_id;
       editUserId.value = u.user_id;
@@ -133,7 +133,7 @@ if (currentUser) {
   userForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const users = getTable("clinicUsers");
+    const users = getTable("cpamsUsers");
     const cleanUsername = usrUsername.value.trim().toLowerCase();
 
     let linkedPatientId = null;
@@ -143,26 +143,30 @@ if (currentUser) {
 
     // Prevent duplicate usernames
     for (let i = 0; i < users.length; i++) {
-      if (users[i].username.toLowerCase() === cleanUsername && users[i].user_id !== Number(editUserId.value)) {
+      if (
+        String(users[i].username || "").toLowerCase() === cleanUsername &&
+        Number(users[i].user_id) !== Number(editUserId.value)
+      ) {
         showToast("That username is already taken.");
         return;
       }
     }
 
+    let updatedRecord = null;
     if (editUserId.value) {
       const targetId = Number(editUserId.value);
       for (let i = 0; i < users.length; i++) {
-        if (users[i].user_id === targetId) {
+        if (Number(users[i].user_id) === targetId) {
           users[i].full_name = usrFullName.value.trim();
           users[i].username = cleanUsername;
           users[i].password = usrPassword.value.trim();
           users[i].role = usrRole.value;
           users[i].status = usrStatus.value;
           users[i].patient_id = linkedPatientId;
+          updatedRecord = users[i];
           break;
         }
       }
-      showToast("User account updated!");
     } else {
       users.push({
         user_id: getNextId(users, "user_id"),
@@ -173,12 +177,24 @@ if (currentUser) {
         patient_id: linkedPatientId,
         status: usrStatus.value
       });
-      showToast("New user account created!");
     }
 
-    saveTable("clinicUsers", users);
+    if (!saveTable("cpamsUsers", users)) {
+      return;
+    }
+
+    // Keep current Admin session name in sync if they edited their own account
+    if (updatedRecord && Number(updatedRecord.user_id) === Number(currentUser.user_id)) {
+      localStorage.setItem("cpamsCurrentUser", JSON.stringify(updatedRecord));
+    }
+
     userModal.close();
     renderUsers();
+    if (editUserId.value) {
+      showToast("User account updated!");
+    } else {
+      showToast("New user account created!");
+    }
   });
 
   userTableBody.addEventListener("click", function (event) {
@@ -191,10 +207,10 @@ if (currentUser) {
     const deleteBtn = event.target.closest("[data-delete-user]");
     if (deleteBtn) {
       const uid = Number(deleteBtn.getAttribute("data-delete-user"));
-      if (uid === currentUser.user_id) return;
+      if (uid === Number(currentUser.user_id)) return;
       if (!confirm("Delete user account #" + uid + "?")) return;
 
-      deleteById("clinicUsers", "user_id", uid);
+      deleteById("cpamsUsers", "user_id", uid);
       renderUsers();
       showToast("User account removed.");
     }

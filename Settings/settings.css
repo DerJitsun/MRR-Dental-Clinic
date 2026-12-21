@@ -1,0 +1,175 @@
+/* ---------- Settings Tabs (single row, underline indicator) ---------- */
+.settings-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 22px;
+  background-color: #ffffff;
+  border-radius: 12px 12px 0 0;
+  padding: 6px 12px 0 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.settings-tab {
+  position: relative;
+  flex: none;
+  background: none;
+  border: none;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.settings-tab:hover {
+  color: #1e3a8a;
+}
+
+.settings-tab[aria-selected="true"] {
+  color: #2563eb;
+}
+
+.settings-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-bottom: 3px solid #2563eb;
+}
+
+.settings-card {
+  max-width: 820px;
+}
+
+/* ---------- Open Days & Slot Preview ---------- */
+.days-fieldset {
+  border: 1px solid #dbeafe;
+  background-color: #f8fafc;
+  border-radius: 10px;
+  padding: 12px 14px 14px 14px;
+  margin: 0 0 16px 0;
+}
+
+.days-fieldset legend {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e3a8a;
+  padding: 0 6px;
+}
+
+.days-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.checkbox-inline input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.inline-field-btn {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-field-btn input {
+  flex: 1;
+}
+
+.slot-preview-box {
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 6px;
+}
+
+.slot-preview-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 8px;
+}
+
+.slot-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.slot-chip {
+  background-color: #ffffff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* ---------- Backup Tools Grid ---------- */
+.backup-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.backup-item {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.backup-item h3 {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  color: #1e3a8a;
+}
+
+.backup-item p {
+  margin: 0 0 12px 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.backup-item.danger-zone {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.backup-item.danger-zone h3 {
+  color: #dc2626;
+}
+
+.import-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

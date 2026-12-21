@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MRR Clinic - Billing</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232563eb' d='M16 7c-5.5 0-9.5 4.3-9.5 10.2 0 5.4 2.4 9.5 3.6 15.8.9 4.7 2.5 8 5.2 8 2.4 0 3.3-3.4 4.5-7.4.6-2 1.9-3.1 4.2-3.1s3.6 1.1 4.2 3.1c1.2 4 2.1 7.4 4.5 7.4 2.7 0 4.3-3.3 5.2-8 1.2-6.3 3.6-10.4 3.6-15.8C41.5 11.3 37.5 7 32 7c-3.4 0-5.7 1.6-8 1.6S19.4 7 16 7z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="../Shared/shared.css">
   <link rel="stylesheet" href="billing.css">
 </head>
@@ -18,23 +19,24 @@
       <div class="page-header">
         <div>
           <h1 id="pageTitle" class="page-title">Billing &amp; Payments</h1>
-          <p id="pageSubtitle" class="page-subtitle">Track service charges, partial payments, and settled invoices</p>
+          <p id="pageSubtitle" class="page-subtitle">Manage discounts, promo codes, HMO coverage, and payment methods</p>
         </div>
 
         <div class="header-actions">
           <div class="search-pill">
-            <input type="text" id="billingSearch" placeholder="Search patient or service...">
+            <input type="text" id="billingSearch" aria-label="Search patient, service, or method" placeholder="Search patient, service, or method...">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
             </svg>
           </div>
-          <select id="paymentFilter" class="filter-select">
-            <option value="All">All Payments</option>
+          <select id="paymentFilter" aria-label="Filter by payment status" class="filter-select">
+            <option value="All">All Statuses</option>
             <option value="Paid">Paid</option>
             <option value="Partial">Partial</option>
             <option value="Unpaid">Unpaid</option>
           </select>
+          <select id="methodFilter" aria-label="Filter by payment method" class="filter-select"></select>
           <div id="billingBadgeSlot"></div>
         </div>
       </div>
@@ -50,9 +52,10 @@
                 <th>Bill ID</th>
                 <th>Patient</th>
                 <th>Service</th>
-                <th>Total Fee</th>
+                <th>Final Fee</th>
                 <th>Amount Paid</th>
                 <th>Balance</th>
+                <th>Method</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -66,7 +69,7 @@
 
   <!-- Process / Update Payment Modal (Admin & Cashier) -->
   <div id="paymentModal" class="modal-backdrop">
-    <div class="modal-box">
+    <div class="modal-box billing-modal-box">
       <div class="modal-header">
         <h3 id="paymentModalTitle">Update Payment</h3>
         <button type="button" class="modal-close" id="closePaymentModal">&times;</button>
@@ -76,20 +79,79 @@
         <input type="hidden" id="editBillingId">
 
         <div id="billInfoBanner" class="info-banner"></div>
+        <div id="billFormError" class="form-error-box hidden" role="alert"></div>
+
+        <!-- Discount Selection -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="billDiscountId">Discount</label>
+            <select id="billDiscountId"></select>
+          </div>
+          <div class="form-group">
+            <label for="billDiscountRef">Discount ID / Reference <span id="billDiscountReqTag" class="req-tag hidden">*Required</span></label>
+            <input type="text" id="billDiscountRef" placeholder="e.g., Senior/PWD/Student ID No.">
+          </div>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="form-group">
+          <label for="billPromoCode">Promo Code (Optional)</label>
+          <div class="promo-input-row">
+            <input type="text" id="billPromoCode" placeholder="e.g., WELCOME10, CLEAN200, SMILE5" autocapitalize="characters" spellcheck="false">
+            <button type="button" id="applyBillPromoBtn" class="btn-secondary">Apply</button>
+            <button type="button" id="clearBillPromoBtn" class="btn-sm hidden">Clear</button>
+          </div>
+          <div id="billPromoFeedback" class="promo-feedback"></div>
+        </div>
+
+        <!-- Insurance / HMO Coverage -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="billInsuranceId">Insurance / HMO Provider</label>
+            <select id="billInsuranceId"></select>
+          </div>
+          <div class="form-group">
+            <label for="billPolicyNo">Policy / LOA Number</label>
+            <input type="text" id="billPolicyNo" placeholder="Optional HMO/LOA No.">
+          </div>
+        </div>
 
         <div class="form-group">
-          <label for="payStatus">Payment Status</label>
-          <select id="payStatus" required>
-            <option value="Paid">Paid</option>
-            <option value="Partial">Partial</option>
-            <option value="Unpaid">Unpaid</option>
-          </select>
+          <label for="billInsuranceCoverage">HMO / Insurance Coverage Amount (PHP)</label>
+          <input type="number" id="billInsuranceCoverage" min="0" step="any" value="0">
+        </div>
+
+        <!-- Live Calculation Breakdown -->
+        <div id="billBreakdownBox" class="breakdown-box">
+          <div class="breakdown-line"><span>Base Service Amount</span><strong id="bdBase">₱0</strong></div>
+          <div class="breakdown-line"><span>Discount Deduction</span><span id="bdDiscount">-₱0</span></div>
+          <div class="breakdown-line"><span>Promo Deduction</span><span id="bdPromo">-₱0</span></div>
+          <div class="breakdown-line"><span>Insurance / HMO Coverage</span><span id="bdInsurance">-₱0</span></div>
+          <div class="breakdown-line total"><span>Final Payable Amount</span><strong id="bdFinal">₱0</strong></div>
+          <div class="breakdown-line"><span>Amount Paid</span><span id="bdPaid">₱0</span></div>
+          <div class="breakdown-line balance"><span>Remaining Balance</span><strong id="bdBalance">₱0</strong></div>
+          <div class="breakdown-line"><span>Auto Payment Status</span><span id="bdStatus" class="status-badge status-unpaid">Unpaid</span></div>
+        </div>
+
+        <!-- Payment Method & Amount -->
+        <div class="form-row">
+          <div class="form-group">
+            <label for="billPaymentMethod">Payment Method</label>
+            <select id="billPaymentMethod" required></select>
+          </div>
+          <div class="form-group">
+            <label for="billPaymentRef">Payment Reference (Optional)</label>
+            <input type="text" id="billPaymentRef" placeholder="GCash/Bank/Card/LOA ref">
+          </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
             <label for="payAmount">Amount Paid (PHP)</label>
-            <input type="number" id="payAmount" min="0" step="50" required>
+            <div class="amount-paid-row">
+              <input type="number" id="payAmount" min="0" step="any" required>
+              <button type="button" id="payFullBtn" class="btn-sm">Pay Full</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="payDate">Payment Date</label>
